@@ -53,3 +53,5 @@ go tool trace task5/profiles/trace.out
 GOCACHE=/tmp/wbtech-l4-go-cache go test -bench=BenchmarkSumHandler -benchmem ./task5/internal/api | tee task5/profiles/optimized.bench.txt
 benchstat task5/profiles/baseline.bench.txt task5/profiles/optimized.bench.txt
 ```
+
+Текущий первый оптимизационный замер лежит в `task5/profiles/manual-parser.bench.txt`.

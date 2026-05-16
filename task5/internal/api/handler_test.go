@@ -39,6 +39,63 @@ func TestSumBadJSON(t *testing.T) {
 	}
 }
 
+func TestSumNumbers(t *testing.T) {
+	tests := []struct {
+		name      string
+		body      string
+		wantSum   int
+		wantCount int
+	}{
+		{
+			name:      "compact json",
+			body:      `{"numbers":[1,2,3,4]}`,
+			wantSum:   10,
+			wantCount: 4,
+		},
+		{
+			name:      "spaces and negative numbers",
+			body:      `{ "numbers" : [10, -2, 5] }`,
+			wantSum:   13,
+			wantCount: 3,
+		},
+		{
+			name:      "empty numbers",
+			body:      `{"numbers":[]}`,
+			wantSum:   0,
+			wantCount: 0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gotSum, gotCount, err := sumNumbers([]byte(tt.body))
+			if err != nil {
+				t.Fatalf("sumNumbers failed: %v", err)
+			}
+			if gotSum != tt.wantSum || gotCount != tt.wantCount {
+				t.Fatalf("sumNumbers() = (%d, %d), want (%d, %d)", gotSum, gotCount, tt.wantSum, tt.wantCount)
+			}
+		})
+	}
+}
+
+func TestSumNumbersInvalid(t *testing.T) {
+	invalid := []string{
+		`{}`,
+		`{"numbers":`,
+		`{"numbers":[1,]}`,
+		`{"numbers":[true]}`,
+	}
+
+	for _, body := range invalid {
+		t.Run(body, func(t *testing.T) {
+			if _, _, err := sumNumbers([]byte(body)); err == nil {
+				t.Fatal("expected error")
+			}
+		})
+	}
+}
+
 func BenchmarkSumHandler(b *testing.B) {
 	router := http.NewServeMux()
 	RegisterRoutes(router)

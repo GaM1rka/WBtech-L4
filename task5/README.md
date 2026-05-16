@@ -73,3 +73,21 @@ go run ./task5/cmd/load -url http://localhost:8080/sum -c 32 -duration 30s -numb
 ```
 
 Подробные команды для CPU/heap/trace лежат в [docs/profiling.md](docs/profiling.md). Baseline benchmark сохранен в [profiles/baseline.bench.txt](profiles/baseline.bench.txt).
+
+## История оптимизаций
+
+### 1. Baseline
+
+Первая версия использовала `encoding/json` и раскладывала входной массив в `[]int`.
+
+```text
+BenchmarkSumHandler-16    8204    128254 ns/op    38053 B/op    44 allocs/op
+```
+
+### 2. Ручной parser чисел
+
+В горячем endpoint `/sum` убрал декодирование в `[]int`: теперь обработчик читает body и считает числа прямо в JSON-массиве. Это уменьшило CPU-время и память, потому что большой срез чисел больше не создается.
+
+```text
+BenchmarkSumHandler-16    101634    11813 ns/op    11071 B/op    25 allocs/op
+```
