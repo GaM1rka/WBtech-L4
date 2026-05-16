@@ -50,6 +50,7 @@ func (s *MemoryStore) Update(event Event) (Event, error) {
 		return Event{}, ErrEventNotFound
 	}
 
+	event.CreatedAt = existing.CreatedAt
 	s.events[event.ID] = event
 	return event, nil
 }
