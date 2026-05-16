@@ -1,0 +1,64 @@
+# task5: оптимизация простого API с профилировкой
+
+Проект будет развиваться по шагам. В первом коммите тут лежит базовый HTTP API: он принимает JSON со списком чисел и возвращает сумму.
+
+Дальше я буду фиксировать историю оптимизаций отдельными коммитами: сначала baseline и профили, потом нагрузка/trace, потом CPU/memory улучшения и финальное сравнение через benchmark/benchstat.
+
+## Запуск
+
+```bash
+go run ./task5/cmd/server -addr :8080
+```
+
+Или через env:
+
+```bash
+SUM_API_ADDR=:9000 go run ./task5/cmd/server
+```
+
+## API
+
+Проверка сервиса:
+
+```bash
+curl http://localhost:8080/health
+```
+
+Посчитать сумму:
+
+```bash
+curl -X POST http://localhost:8080/sum \
+  -H 'Content-Type: application/json' \
+  -d '{"numbers":[1,2,3,4,5]}'
+```
+
+Ответ:
+
+```json
+{"result":15,"count":5}
+```
+
+## pprof
+
+`net/http/pprof` уже подключен:
+
+```bash
+curl http://localhost:8080/debug/pprof/
+curl http://localhost:8080/debug/pprof/heap
+curl 'http://localhost:8080/debug/pprof/profile?seconds=10' -o cpu.pprof
+curl 'http://localhost:8080/debug/pprof/trace?seconds=5' -o trace.out
+```
+
+## Benchmark baseline
+
+```bash
+GOCACHE=/tmp/wbtech-l4-go-cache go test -bench=. -benchmem ./task5/...
+```
+
+Пока это исходная версия, без оптимизаций.
+
+Текущий baseline на моей машине:
+
+```text
+BenchmarkSumHandler-16    8204    128254 ns/op    38053 B/op    44 allocs/op
+```
