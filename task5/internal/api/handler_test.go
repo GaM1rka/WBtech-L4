@@ -116,3 +116,46 @@ func BenchmarkSumHandler(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkSumNumbers(b *testing.B) {
+	body := bytes.Repeat([]byte("1,"), 999)
+	body = append([]byte(`{"numbers":[`), body...)
+	body = append(body, []byte("1]}")...)
+
+	b.ReportAllocs()
+	b.ResetTimer()
+
+	for range b.N {
+		sum, count, err := sumNumbers(body)
+		if err != nil {
+			b.Fatal(err)
+		}
+		if sum != 1000 || count != 1000 {
+			b.Fatalf("unexpected result: sum=%d count=%d", sum, count)
+		}
+	}
+}
+
+func BenchmarkWriteSumResponse(b *testing.B) {
+	writer := discardResponseWriter{header: make(http.Header)}
+
+	b.ReportAllocs()
+
+	for range b.N {
+		writeSumResponse(writer, 1000, 1000)
+	}
+}
+
+type discardResponseWriter struct {
+	header http.Header
+}
+
+func (w discardResponseWriter) Header() http.Header {
+	return w.header
+}
+
+func (w discardResponseWriter) Write(body []byte) (int, error) {
+	return len(body), nil
+}
+
+func (w discardResponseWriter) WriteHeader(_ int) {}

@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: wbtech-l4/task5/internal/api
+cpu: AMD Ryzen 7 5700U with Radeon Graphics
+BenchmarkSumHandler-16          	  100125	     11595 ns/op	   11095 B/op	      24 allocs/op
+BenchmarkSumNumbers-16          	  215384	      5619 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriteSumResponse-16    	16207236	        74.29 ns/op	      64 B/op	       1 allocs/op
+PASS
+ok  	wbtech-l4/task5/internal/api	3.843s

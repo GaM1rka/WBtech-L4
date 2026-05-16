@@ -91,3 +91,13 @@ BenchmarkSumHandler-16    8204    128254 ns/op    38053 B/op    44 allocs/op
 ```text
 BenchmarkSumHandler-16    101634    11813 ns/op    11071 B/op    25 allocs/op
 ```
+
+### 3. Более дешевый JSON-ответ
+
+Для успешного `/sum` заменил `json.Encoder` на ручную сборку маленького ответа через `strconv.AppendInt`. Еще убрал лишнюю аллокацию на `Header.Set`, записывая `Content-Type` напрямую в header map.
+
+```text
+BenchmarkSumHandler-16          100125     11595 ns/op    11095 B/op    24 allocs/op
+BenchmarkSumNumbers-16          215384      5619 ns/op        0 B/op     0 allocs/op
+BenchmarkWriteSumResponse-16  16207236        74.29 ns/op    64 B/op     1 allocs/op
+```

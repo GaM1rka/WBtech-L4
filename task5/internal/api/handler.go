@@ -6,14 +6,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 )
 
 type Handler struct{}
 
-type sumResponse struct {
-	Result int `json:"result"`
-	Count  int `json:"count"`
-}
+var jsonContentType = []string{"application/json"}
 
 type errorResponse struct {
 	Error string `json:"error"`
@@ -41,16 +39,27 @@ func (h Handler) Sum(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, sumResponse{
-		Result: result,
-		Count:  count,
-	})
+	writeSumResponse(w, result, count)
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {
-	w.Header().Set("Content-Type", "application/json")
+	w.Header()["Content-Type"] = jsonContentType
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func writeSumResponse(w http.ResponseWriter, result, count int) {
+	var buffer [64]byte
+	body := buffer[:0]
+	body = append(body, `{"result":`...)
+	body = strconv.AppendInt(body, int64(result), 10)
+	body = append(body, `,"count":`...)
+	body = strconv.AppendInt(body, int64(count), 10)
+	body = append(body, '}')
+
+	w.Header()["Content-Type"] = jsonContentType
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(body)
 }
 
 func sumNumbers(body []byte) (int, int, error) {
