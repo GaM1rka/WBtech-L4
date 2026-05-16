@@ -1,0 +1,4 @@
+*.pprof
+*.out
+!*.bench.txt
+!benchstat-summary.txt

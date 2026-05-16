@@ -56,3 +56,6 @@ benchstat task5/profiles/baseline.bench.txt task5/profiles/optimized.bench.txt
 
 Первый оптимизационный замер лежит в `task5/profiles/manual-parser.bench.txt`.
 Замер после оптимизации ответа лежит в `task5/profiles/response-optimized.bench.txt`.
+Финальный замер лежит в `task5/profiles/final.bench.txt`.
+
+Если `benchstat` не установлен, можно посмотреть ручную сводку в `task5/profiles/benchstat-summary.txt`.

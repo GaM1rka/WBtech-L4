@@ -2,7 +2,7 @@
 
 Проект будет развиваться по шагам. В первом коммите тут лежит базовый HTTP API: он принимает JSON со списком чисел и возвращает сумму.
 
-Дальше я буду фиксировать историю оптимизаций отдельными коммитами: сначала baseline и профили, потом нагрузка/trace, потом CPU/memory улучшения и финальное сравнение через benchmark/benchstat.
+История сделана как серия из пяти шагов: baseline, нагрузка/профили, оптимизация парсинга, оптимизация ответа и финальный отчет.
 
 ## Запуск
 
@@ -100,4 +100,22 @@ BenchmarkSumHandler-16    101634    11813 ns/op    11071 B/op    25 allocs/op
 BenchmarkSumHandler-16          100125     11595 ns/op    11095 B/op    24 allocs/op
 BenchmarkSumNumbers-16          215384      5619 ns/op        0 B/op     0 allocs/op
 BenchmarkWriteSumResponse-16  16207236        74.29 ns/op    64 B/op     1 allocs/op
+```
+
+## Финальный результат
+
+Итоговый замер сохранен в [profiles/final.bench.txt](profiles/final.bench.txt), ручная сводка для `benchstat` лежит в [profiles/benchstat-summary.txt](profiles/benchstat-summary.txt), а нормальный отчет по шагам — в [docs/optimization-report.md](docs/optimization-report.md).
+
+Коротко:
+
+```text
+time:   128254 ns/op -> 11736 ns/op
+memory: 38053 B/op   -> 11095 B/op
+allocs: 44 allocs/op -> 24 allocs/op
+```
+
+Если установлен `benchstat`, можно получить официальный diff:
+
+```bash
+benchstat task5/profiles/baseline.bench.txt task5/profiles/final.bench.txt
 ```
