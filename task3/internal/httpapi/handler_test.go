@@ -66,6 +66,28 @@ func TestCreateEventForm(t *testing.T) {
 	}
 }
 
+func TestCreateEventEnqueuesReminder(t *testing.T) {
+	logger := &memoryLogger{}
+	queue := &memoryReminderQueue{}
+	service := calendar.NewServiceWithClock(calendar.NewMemoryStore(), func() time.Time {
+		return time.Date(2026, 5, 16, 12, 0, 0, 0, time.UTC)
+	})
+	router := NewRouterWithReminder(service, logger, queue)
+
+	body := strings.NewReader(`{"user_id":1,"date":"2026-05-16","event":"call","reminder_at":"2026-05-16T12:30:00Z"}`)
+	req := httptest.NewRequest(http.MethodPost, "/create_event", body)
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+	}
+	if len(queue.events) != 1 || queue.events[0].Text != "call" {
+		t.Fatalf("expected reminder task, got %+v", queue.events)
+	}
+}
+
 func TestUpdateAndDeleteEvent(t *testing.T) {
 	service := calendar.NewServiceWithClock(calendar.NewMemoryStore(), func() time.Time {
 		return time.Date(2026, 5, 16, 12, 0, 0, 0, time.UTC)
@@ -150,4 +172,13 @@ func newTestRouter() (http.Handler, *memoryLogger) {
 		return time.Date(2026, 5, 16, 12, 0, 0, 0, time.UTC)
 	})
 	return NewRouter(service, logger), logger
+}
+
+type memoryReminderQueue struct {
+	events []calendar.Event
+}
+
+func (q *memoryReminderQueue) Enqueue(event calendar.Event) bool {
+	q.events = append(q.events, event)
+	return true
 }

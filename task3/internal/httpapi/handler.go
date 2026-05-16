@@ -28,13 +28,22 @@ type Logger interface {
 	Log(message string)
 }
 
+type ReminderQueue interface {
+	Enqueue(event calendar.Event) bool
+}
+
 type Handler struct {
-	service Service
-	logger  Logger
+	service  Service
+	logger   Logger
+	reminder ReminderQueue
 }
 
 func NewRouter(service Service, logger Logger) http.Handler {
-	handler := &Handler{service: service, logger: logger}
+	return NewRouterWithReminder(service, logger, nil)
+}
+
+func NewRouterWithReminder(service Service, logger Logger, reminder ReminderQueue) http.Handler {
+	handler := &Handler{service: service, logger: logger, reminder: reminder}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/create_event", handler.CreateEvent)
@@ -74,6 +83,7 @@ func (h *Handler) CreateEvent(w http.ResponseWriter, r *http.Request) {
 		errorResponse(w, statusForError(err), err)
 		return
 	}
+	h.enqueueReminder(event)
 
 	resultResponse(w, http.StatusOK, map[string]any{
 		"message": "event created",
@@ -109,6 +119,7 @@ func (h *Handler) UpdateEvent(w http.ResponseWriter, r *http.Request) {
 		errorResponse(w, statusForError(err), err)
 		return
 	}
+	h.enqueueReminder(event)
 
 	resultResponse(w, http.StatusOK, map[string]any{
 		"message": "event updated",
@@ -289,4 +300,13 @@ func (h *Handler) loggingMiddleware(next http.Handler) http.Handler {
 			h.logger.Log(fmt.Sprintf("%s %s %s", r.Method, r.URL.String(), time.Since(start)))
 		}
 	})
+}
+
+func (h *Handler) enqueueReminder(event calendar.Event) {
+	if h.reminder == nil || event.ReminderAt == nil {
+		return
+	}
+	if ok := h.reminder.Enqueue(event); !ok && h.logger != nil {
+		h.logger.Log(fmt.Sprintf("reminder queue is full: event_id=%d", event.ID))
+	}
 }
