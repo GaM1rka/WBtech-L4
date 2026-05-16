@@ -62,3 +62,14 @@ GOCACHE=/tmp/wbtech-l4-go-cache go test -bench=. -benchmem ./task5/...
 ```text
 BenchmarkSumHandler-16    8204    128254 ns/op    38053 B/op    44 allocs/op
 ```
+
+## Нагрузка и профили
+
+Для pprof нужен живой сервер и отдельная нагрузка:
+
+```bash
+go run ./task5/cmd/server -addr :8080
+go run ./task5/cmd/load -url http://localhost:8080/sum -c 32 -duration 30s -numbers 1000
+```
+
+Подробные команды для CPU/heap/trace лежат в [docs/profiling.md](docs/profiling.md). Baseline benchmark сохранен в [profiles/baseline.bench.txt](profiles/baseline.bench.txt).
